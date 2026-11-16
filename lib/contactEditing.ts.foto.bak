@@ -1,0 +1,201 @@
+import {
+  Contact,
+  ContactField,
+  type ContactPatch,
+  type ExistingPhone,
+} from "expo-contacts";
+
+const fields = [
+  ContactField.GIVEN_NAME,
+  ContactField.MIDDLE_NAME,
+  ContactField.FAMILY_NAME,
+  ContactField.PHONES,
+  ContactField.IMAGE,
+] as const;
+export type EditorPhone = {
+  key: string;
+  id?: string;
+  label: string;
+  number: string;
+};
+export type ContactDraft = {
+  givenName: string;
+  middleName: string;
+  familyName: string;
+  phones: EditorPhone[];
+  image: string | null;
+};
+type Snapshot = {
+  givenName: string | null;
+  middleName: string | null;
+  familyName: string | null;
+  phones: ExistingPhone[];
+    image: string | null;
+};
+export type EditorSession = {
+  id?: string;
+  baseline?: Snapshot;
+  draft: ContactDraft;
+};
+export function normalizePhoneLabel(value: string): string {
+  const label = value.trim();
+  const known: Record<string, string> = {
+    celular: "mobile",
+    mobile: "mobile",
+    casa: "home",
+    home: "home",
+    trabalho: "work",
+    work: "work",
+    outro: "other",
+    other: "other",
+    principal: "main",
+    main: "main",
+  };
+  return known[label.toLocaleLowerCase("pt-BR")] ?? (label || "other");
+}
+let serial = 0;
+export function newPhone(): EditorPhone {
+  return { key: `new-${++serial}`, label: "mobile", number: "" };
+}
+export function newContactSession(): EditorSession {
+  return {
+    draft: {
+      givenName: "",
+      middleName: "",
+      familyName: "",
+      phones: [newPhone()],
+    },
+  };
+}
+export async function loadContactSession(id: string): Promise<EditorSession> {
+  const details = await new Contact(id).getDetails(fields);
+  const baseline: Snapshot = {
+    givenName: details.givenName ?? null,
+    middleName: details.middleName ?? null,
+    familyName: details.familyName ?? null,
+    phones: details.phones.map((phone) => ({ ...phone })),
+  };
+  return {
+    id,
+    baseline,
+    draft: {
+      givenName: baseline.givenName ?? "",
+      middleName: baseline.middleName ?? "",
+      familyName: baseline.familyName ?? "",
+      phones: baseline.phones.map((phone) => ({
+        key: phone.id,
+        id: phone.id,
+        number: phone.number ?? "",
+        label: phone.label ?? "",
+      })),
+    },
+  };
+}
+function phoneSignature(
+  phones: { id?: string; label?: string; number?: string }[],
+): string {
+  return JSON.stringify(
+    phones
+      .map((phone) => ({
+        id: phone.id ?? "",
+        label: phone.label ?? "",
+        number: phone.number ?? "",
+      }))
+      .sort(
+        (a, b) => a.id.localeCompare(b.id) || a.number.localeCompare(b.number),
+      ),
+  );
+}
+export async function saveContactSession(
+  session: EditorSession,
+): Promise<string> {
+  const { draft, id, baseline } = session;
+  const names = {
+    givenName: draft.givenName.trim(),
+    middleName: draft.middleName.trim(),
+    familyName: draft.familyName.trim(),
+  };
+  const phones = draft.phones
+    .filter((phone) => phone.id || phone.number.trim())
+    .map((phone) => ({
+      ...(phone.id ? { id: phone.id } : {}),
+      label: normalizePhoneLabel(phone.label),
+      number: phone.number.trim(),
+    }));
+  if (!id) {
+    if (
+      !Object.values(names).some(Boolean) &&
+      !phones.some((phone) => phone.number)
+    )
+      throw new Error("Preencha um nome ou telefone.");
+    const contact = await Contact.create({
+      ...names,
+      phones: phones
+        .filter((phone) => phone.number)
+        .map(({ label, number }) => ({ label, number })),
+    });
+    return contact.id;
+  }
+  if (!baseline) throw new Error("Reabra a edição deste contato.");
+  const patch: ContactPatch = {};
+  for (const key of ["givenName", "middleName", "familyName"] as const) {
+    if (draft[key] !== (baseline[key] ?? "")) patch[key] = names[key] || null;
+  }
+  // Preserve untouched existing numbers and labels exactly as loaded.
+  const draftChangedPhones =
+    phoneSignature(
+      draft.phones.filter((phone) => phone.id || phone.number.trim()),
+    ) !== phoneSignature(baseline.phones);
+  if (draftChangedPhones) {
+    if (phones.some((phone) => !phone.number))
+      throw new Error("Preencha o telefone ou use a lixeira para removê-lo.");
+    patch.phones = draft.phones
+      .filter((phone) => phone.id || phone.number.trim())
+      .map((phone) => {
+        const original = baseline.phones.find((item) => item.id === phone.id);
+        if (
+          original &&
+          (original.number ?? "") === phone.number &&
+          (original.label ?? "") === phone.label
+        )
+          return { ...original };
+        const label =
+          original && (original.label ?? "") === phone.label
+            ? original.label
+            : normalizePhoneLabel(phone.label);
+        return {
+          ...(phone.id ? { id: phone.id } : {}),
+          ...(label !== undefined ? { label } : {}),
+          number: phone.number.trim(),
+        };
+      });
+  }
+  if (!Object.keys(patch).length) return id;
+  const contact = new Contact(id);
+  const latest = await contact.getDetails(fields);
+  for (const key of ["givenName", "middleName", "familyName"] as const) {
+    if (key in patch && (latest[key] ?? "") !== (baseline[key] ?? ""))
+      throw new Error(
+        "Este contato foi alterado fora do editor. Cancele e abra novamente para carregar os dados atuais.",
+      );
+  }
+  if (
+    patch.phones &&
+    phoneSignature(latest.phones) !== phoneSignature(baseline.phones)
+  )
+    throw new Error(
+      "Os telefones deste contato foram alterados fora do editor. Cancele e abra novamente.",
+    );
+  const result: unknown = await contact.patch(patch);
+  if (result === false)
+    throw new Error(
+      "O Android não confirmou a alteração. Este contato pode ser somente leitura.",
+    );
+  return id;
+}
+export async function deleteContact(id: string): Promise<void> {
+  if (!id) throw new Error("Contato inválido.");
+  const result: unknown = await new Contact(id).delete();
+  if (result === false)
+    throw new Error("O Android não confirmou a exclusão deste contato.");
+}

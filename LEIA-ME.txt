@@ -1,0 +1,34 @@
+CONTATOS 1.0.1 - atualizacao de seguranca do editor
+
+Copie o conteudo deste ZIP para a pasta do seu projeto Contatos e aceite substituir.
+Nao apague a pasta do projeto: os seus assets e o android existentes devem permanecer.
+Nao precisa criar modules nem instalar dependencias novas.
+
+No terminal da pasta do projeto:
+powershell -ExecutionPolicy Bypass -File .\GERAR-APK.ps1
+
+O script gera APK\Contatos-1.0.1.apk. Instale como atualizacao por cima do app atual,
+sem desinstalar, para preservar grupos, marcacoes de WhatsApp e dados locais.
+
+MUDANCAS
+- O editor nao substitui mais a lista inteira de telefones.
+- Apenas os telefones efetivamente editados, adicionados ou removidos recebem operacoes.
+- Telefones nao editados nao sao regravados.
+- Atualizacoes e inclusoes sao conferidas antes de qualquer remocao solicitada.
+- O icone de lixeira pede confirmacao. A remocao efetiva ocorre ao salvar.
+- Marcacoes WhatsApp ficam no aplicativo, sem regravar esse rotulo em contas de terceiros.
+- A imagem principal do contato passa a ser usada na lista, sem reutilizar cache antigo.
+- O editor tambem mostra fotos sem cache.
+- Antes de alterar o sistema, guarda uma copia local de nome e telefones (ultimas cinco por contato).
+- O editor permite consultar a copia anterior. Nao restaura nem duplica contatos automaticamente.
+
+TESTE
+Primeiro use um contato de teste. Troque so a foto e confira que seus numeros continuam iguais.
+Depois altere um unico numero e confira os demais, inclusive ao reabrir o aplicativo.
+
+LIMITES DA REVISAO
+A verificacao foi feita no codigo e com simulacoes. Nao acessamos a agenda do celular.
+As diferencas entre Google no PC e Android podem envolver contas vinculadas ou sincronizacao.
+A correcao do cache nao comprova nem elimina essa possibilidade. Se a foto continuar voltando,
+sera necessario examinar a origem do contato no Android, sem tentar novas edicoes repetidas.
+As copias locais guardam nomes e telefones, nao uma copia dos bytes das fotos.

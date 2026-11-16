@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Contatos",
+    "slug": "Contatos",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "icon": "./assets/images/contatos-icon.png",
+    "scheme": "contatos",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/contatos-icon.png"
+    },
+    "android": {
+      "package": "com.joseccarvalho.contatos",
+      "versionCode": 2,
+      "permissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#354958",
+        "foregroundImage": "./assets/images/contatos-icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/contatos-icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#354958",
+          "image": "./assets/images/contatos-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-font",
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Permitir que Contatos acesse sua agenda para mostrar, criar e editar contatos."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
