@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -558,6 +565,7 @@ export function ContactsListScreen({
               }}
               style={({ pressed }) => [
                 styles.contact,
+                contactIds !== undefined && { paddingVertical: 16.5 },
                 pressed && styles.pressed,
               ]}
             >
@@ -826,9 +834,9 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   header: {
-    padding: 20,
-    paddingTop: 22,
-    paddingBottom: 12,
+    paddingHorizontal: 12,
+    paddingTop: 20,
+    paddingBottom: 2,
     width: "100%",
     maxWidth: 600,
     alignSelf: "center",
@@ -878,7 +886,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.card,
     gap: 8,
   },
@@ -904,7 +912,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   list: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingBottom: 20,
     gap: 10,
     width: "100%",

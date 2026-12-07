@@ -639,6 +639,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   header: {
+    paddingHorizontal: 12,
     padding: 20,
     paddingTop: 22,
     paddingBottom: 22,
@@ -681,7 +682,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   list: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingBottom: 24,
     gap: 12,
     width: "100%",
