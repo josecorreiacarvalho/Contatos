@@ -8,10 +8,12 @@ import {
   StyleSheet,
   Text,
   View,
+  Vibration,
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts } from "../lib/theme";
 import { dialUrl, pressDialKey } from "../lib/keypad";
 
@@ -47,8 +49,10 @@ export function KeypadScreen() {
   const { height } = useWindowDimensions();
   const keyHeight = height < 680 ? 50 : height < 800 ? 58 : 66;
   const valid = dialUrl(number) !== null;
-  const press = (key: string) =>
-    setNumber((current) => pressDialKey(current, key));
+  const press = (key: string) => {
+  Vibration.vibrate(100);
+  setNumber((current) => pressDialKey(current, key));
+};
 
   const call = async () => {
     const url = dialUrl(number);
@@ -166,8 +170,14 @@ export function KeypadScreen() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Text style={styles.keyNumber}>{key}</Text>
-                    <Text style={styles.letters}>{letters || " "}</Text>
+                    <LinearGradient
+  colors={["#657D94", "#354E66", "#23384D"]}
+  locations={[0, 0.45, 1]}
+  style={styles.keyGradient}
+/>
+
+<Text style={styles.keyNumber}>{key}</Text>
+<Text style={styles.letters}>{letters || " "}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -211,17 +221,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "transparent",
   },
-content: {
-  flexGrow: 1,
-  width: "100%",
-  maxWidth: 600,
-  alignSelf: "center",
-  paddingHorizontal: 12,
-  paddingTop: 22,
-  paddingBottom: 18,
-  gap: 24,
-  justifyContent: "space-between",
-},
+  content: {
+    flexGrow: 1,
+    width: "100%",
+    maxWidth: 600,
+    alignSelf: "center",
+    paddingHorizontal: 12,
+    paddingTop: 22,
+    paddingBottom: 18,
+    gap: 24,
+    justifyContent: "space-between",
+  },
   eyebrow: {
     color: colors.accent,
     fontFamily: fonts.medium,
@@ -242,20 +252,20 @@ content: {
     marginTop: 6,
   },
   body: {
-     gap: 14
-     },
-display: {
-  flexDirection: "row",
-  alignItems: "center",
-  minHeight: 90,
-  paddingHorizontal: 16,
-  paddingVertical: 12,
-  gap: 10,
-  borderRadius: 20,
-  borderWidth: 1,
-  borderColor: colors.border,
-  backgroundColor: colors.card,
-},
+    gap: 14,
+  },
+  display: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 90,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
   numberArea: {
     flex: 1,
     minWidth: 0,
@@ -286,48 +296,71 @@ display: {
     flexDirection: "row",
     gap: 10,
   },
-key: {
-  flex: 1,
-  minWidth: 0,
-  borderRadius: 20,
-  borderWidth: 1,
-  borderColor: colors.border,
-  backgroundColor: colors.card,
-  alignItems: "center",
-  justifyContent: "center",
-  paddingVertical: 4,
-},
+  key: {
+    flex: 1,
+    minWidth: 0,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: "#8CA8C0",
+    borderTopColor: "#B4C9DB",
+    borderBottomColor: "#152536",
+    borderBottomWidth: 5,
+    backgroundColor: "#23384D",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 4,
+    overflow: "hidden",
+    elevation: 8,
+  },
+
+  keyGradient: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    borderRadius: 17,
+  },
+
   keyNumber: {
-    color: colors.text,
+    color: "#FFFFFF",
     fontFamily: fonts.regular,
     fontSize: 30,
     lineHeight: 37,
+    textShadowColor: "rgba(0, 0, 0, 0.45)",
+    textShadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    textShadowRadius: 2,
   },
+
   letters: {
-    color: colors.accent,
+    color: "#B8D5ED",
     fontFamily: fonts.medium,
     fontSize: 9,
     letterSpacing: 1.8,
     lineHeight: 13,
   },
+ 
   hint: {
     color: colors.muted,
     fontFamily: fonts.regular,
     fontSize: 10,
     textAlign: "center",
   },
-callButton: {
-  minHeight: 52,
-  borderRadius: 20,
-  borderWidth: 1,
-  borderColor: colors.border,
-  backgroundColor: "#547E9D",
-  flexDirection: "row",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 12,
-  padding: 12,
-},
+  callButton: {
+    minHeight: 52,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: "#547E9D",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    padding: 12,
+  },
   callText: {
     color: "#FFFFFF",
     fontFamily: fonts.medium,
