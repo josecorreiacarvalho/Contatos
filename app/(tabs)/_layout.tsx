@@ -23,12 +23,6 @@ const screens = [
     outline: "albums-outline",
   },
   {
-    name: "teclado",
-    title: "Teclado",
-    icon: "keypad",
-    outline: "keypad-outline",
-  },
-  {
     name: "settings",
     title: "Ajustes",
     icon: "settings",
