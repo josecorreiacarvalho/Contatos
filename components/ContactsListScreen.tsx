@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   ActivityIndicator,
-  Alert,
   AppState,
   FlatList,
   Linking,
@@ -48,6 +47,7 @@ import {
   internationalNumber,
   suggestWhatsAppNumber,
 } from "../lib/contactActions";
+import { useAlertaPersonalizado } from "./AlertaPersonalizado";
 
 function Avatar({ contact }: { contact: ContactItem }) {
   const [failed, setFailed] = useState<string | null>(null);
@@ -87,6 +87,8 @@ export function ContactsListScreen({
   onBack,
   headerActions,
 }: Props) {
+  const { alert, alerta } = useAlertaPersonalizado();
+
   const [contacts, setContacts] = useState<ContactItem[]>([]);
   const [permission, setPermission] =
     useState<ContactsPermissionResponse | null>(null);
@@ -168,17 +170,14 @@ export function ContactsListScreen({
       await requestPermissionsAsync();
       setRevision((value) => value + 1);
     } catch {
-      Alert.alert(
-        "Contatos",
-        "Não foi possível solicitar acesso. Tente novamente.",
-      );
+      alert("Contatos", "Não foi possível solicitar acesso. Tente novamente.");
     } finally {
       setAsking(false);
     }
   };
   const openSettings = () => {
     void Linking.openSettings().catch(() =>
-      Alert.alert(
+      alert(
         "Contatos",
         "Abra as configurações do Android e confira a permissão de Contatos para este aplicativo.",
       ),
@@ -208,7 +207,7 @@ export function ContactsListScreen({
     if (!selected || favoriteLock.current || busy || openingLock.current)
       return;
     if (Platform.OS !== "android") {
-      Alert.alert(
+      alert(
         "Favoritos",
         "A marcação de favoritos nesta versão está disponível no Android.",
       );
@@ -227,7 +226,7 @@ export function ContactsListScreen({
         ),
       );
     } catch {
-      Alert.alert(
+      alert(
         "Favoritos",
         "Não foi possível salvar o favorito. Confira a permissão de Contatos. Alguns contatos de contas ou diretórios podem ser somente leitura.",
       );
@@ -272,7 +271,7 @@ export function ContactsListScreen({
       const remaining = await loadContacts(() => true);
       setContacts(remaining);
       if (remaining.some((contact) => contact.id === target.id)) {
-        Alert.alert(
+        alert(
           "Excluir contato",
           "O contato ainda aparece na agenda. A exclusão não foi confirmada. Contatos vinculados a contas ou diretórios podem ter restrições.",
         );
@@ -282,13 +281,13 @@ export function ContactsListScreen({
       try {
         await removeContactFromGroups(target.id);
       } catch {
-        Alert.alert(
+        alert(
           "Contato excluído",
           "O contato foi excluído da agenda, mas não foi possível atualizar seus grupos locais. Confira os grupos depois.",
         );
       }
     } catch {
-      Alert.alert(
+      alert(
         "Excluir contato",
         nativeAccepted
           ? "O Android recebeu a exclusão, mas não foi possível conferir a agenda. Atualize a lista para verificar o resultado antes de tentar novamente."
@@ -304,7 +303,7 @@ export function ContactsListScreen({
     if (!selected || favoriteLock.current || busy || openingLock.current)
       return;
     const target = selected;
-    Alert.alert(
+    alert(
       "Excluir contato",
       `Excluir “${target.name}” da agenda do celular?\n\nSe estiver sincronizado, a exclusão também poderá chegar à conta Google ou a outros aparelhos.`,
       [
@@ -321,7 +320,7 @@ export function ContactsListScreen({
     if (openingLock.current || favoriteLock.current) return;
     const number = dialNumber(phone);
     if (!number) {
-      Alert.alert(
+      alert(
         "Ligar",
         "Não foi possível reconhecer este número. Confira o telefone cadastrado, incluindo o DDD.",
       );
@@ -332,7 +331,7 @@ export function ContactsListScreen({
     try {
       await Linking.openURL(`tel:${number}`);
     } catch {
-      Alert.alert(
+      alert(
         "Ligar",
         "Não foi possível abrir o aplicativo Telefone neste aparelho.",
       );
@@ -346,7 +345,7 @@ export function ContactsListScreen({
       return;
     const number = internationalNumber(waNumber);
     if (!number) {
-      Alert.alert(
+      alert(
         "WhatsApp",
         "Digite o número completo com +, código do país e DDD. Exemplo: +55 28 99999-1234.",
       );
@@ -362,7 +361,7 @@ export function ContactsListScreen({
       }
       setWaNumber(null);
     } catch {
-      Alert.alert(
+      alert(
         "WhatsApp",
         "Não foi possível abrir a conversa. Confira se o WhatsApp está instalado e se o número possui uma conta.",
       );
@@ -578,11 +577,9 @@ export function ContactsListScreen({
                   {item.phones[0]?.number || "Sem telefone"}
                 </Text>
               </View>
-              <Ionicons
-                name={item.favorite ? "star" : "chevron-forward"}
-                size={19}
-                color={item.favorite ? colors.accent : colors.muted}
-              />
+              {item.favorite && (
+                <Ionicons name="star" size={19} color={colors.accent} />
+              )}
             </Pressable>
           )}
         />
@@ -824,6 +821,8 @@ export function ContactsListScreen({
           </SafeAreaView>
         </View>
       </Modal>
+
+      {alerta}
     </SafeAreaView>
   );
 }

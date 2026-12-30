@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Linking,
   Pressable,
   ScrollView,
@@ -16,6 +15,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { colors, fonts } from "../lib/theme";
 import { dialUrl, pressDialKey } from "../lib/keypad";
+import { useAlertaPersonalizado } from "./AlertaPersonalizado";
 
 const rows = [
   [
@@ -41,6 +41,7 @@ const rows = [
 ];
 
 export function KeypadScreen() {
+  const { alert, alerta } = useAlertaPersonalizado();
   const [number, setNumber] = useState("");
   const [opening, setOpening] = useState(false);
   const openingLock = useRef(false);
@@ -50,9 +51,9 @@ export function KeypadScreen() {
   const keyHeight = height < 680 ? 50 : height < 800 ? 58 : 66;
   const valid = dialUrl(number) !== null;
   const press = (key: string) => {
-  Vibration.vibrate(100);
-  setNumber((current) => pressDialKey(current, key));
-};
+    Vibration.vibrate(100);
+    setNumber((current) => pressDialKey(current, key));
+  };
 
   const call = async () => {
     const url = dialUrl(number);
@@ -62,7 +63,7 @@ export function KeypadScreen() {
     try {
       await Linking.openURL(url);
     } catch {
-      Alert.alert(
+      alert(
         "Ligar",
         "Não foi possível abrir o aplicativo Telefone neste aparelho.",
       );
@@ -171,13 +172,13 @@ export function KeypadScreen() {
                     ]}
                   >
                     <LinearGradient
-  colors={["#657D94", "#354E66", "#23384D"]}
-  locations={[0, 0.45, 1]}
-  style={styles.keyGradient}
-/>
+                      colors={["#657D94", "#354E66", "#23384D"]}
+                      locations={[0, 0.45, 1]}
+                      style={styles.keyGradient}
+                    />
 
-<Text style={styles.keyNumber}>{key}</Text>
-<Text style={styles.letters}>{letters || " "}</Text>
+                    <Text style={styles.keyNumber}>{key}</Text>
+                    <Text style={styles.letters}>{letters || " "}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -212,6 +213,8 @@ export function KeypadScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {alerta}
     </SafeAreaView>
   );
 }
@@ -342,7 +345,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.8,
     lineHeight: 13,
   },
- 
+
   hint: {
     color: colors.muted,
     fontFamily: fonts.regular,

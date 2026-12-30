@@ -22,14 +22,14 @@ jobs:
       - name: Configurar Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
 
       - name: Instalar dependencias
         run: npm ci
 
       - name: Gerar projeto Android
-        run: npx expo prebuild --platform android --no-install
+        run: npx expo prebuild --clean --platform android --no-install
 
       - name: Gerar APK
         working-directory: android
@@ -40,5 +40,5 @@ jobs:
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Contatos-APK
+          name: Contatos-1.0.2-APK
           path: android/app/build/outputs/apk/release/*.apk

@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   BackHandler,
   FlatList,
   KeyboardAvoidingView,
@@ -39,8 +38,10 @@ import {
   subscribeGroups,
   type ContactGroup,
 } from "../lib/groups";
+import { useAlertaPersonalizado } from "./AlertaPersonalizado";
 
 export function GroupsScreen() {
+  const { alert, alerta } = useAlertaPersonalizado();
   const [groups, setGroups] = useState<ContactGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -129,7 +130,7 @@ export function GroupsScreen() {
       setError(null);
       after();
     } catch (reason) {
-      Alert.alert(
+      alert(
         "Grupos",
         reason instanceof Error
           ? reason.message
@@ -211,7 +212,7 @@ export function GroupsScreen() {
   const confirmDelete = () => {
     if (!selected || saving) return;
     const group = selected;
-    Alert.alert(
+    alert(
       "Excluir grupo",
       `Excluir “${group.name}”? Os contatos continuam na agenda.`,
       [
@@ -374,11 +375,7 @@ export function GroupsScreen() {
                       {item.contactIds.length === 1 ? "contato" : "contatos"}
                     </Text>
                   </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={21}
-                    color={colors.muted}
-                  />
+                 
                 </Pressable>
               )}
               ListFooterComponent={
@@ -499,7 +496,7 @@ export function GroupsScreen() {
                     if (permission.canAskAgain) void readPeople(true);
                     else
                       void Linking.openSettings().catch(() =>
-                        Alert.alert(
+                        alert(
                           "Contatos",
                           "Confira a permissão de Contatos nas configurações do Android.",
                         ),
@@ -625,6 +622,8 @@ export function GroupsScreen() {
           </View>
         </SafeAreaView>
       </Modal>
+
+      {alerta}
     </View>
   );
 }

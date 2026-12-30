@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   AppState,
   Image,
   Linking,
@@ -23,6 +22,7 @@ import {
   type ContactsPermissionResponse,
 } from "expo-contacts";
 import { colors, fonts } from "../../lib/theme";
+import { useAlertaPersonalizado } from "../../components/AlertaPersonalizado";
 
 const guides = [
   {
@@ -60,6 +60,7 @@ const guides = [
 ];
 
 export default function SettingsScreen() {
+  const { alert, alerta } = useAlertaPersonalizado();
   const [access, setAccess] = useState<ContactsPermissionResponse | null>(null);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -114,7 +115,7 @@ export default function SettingsScreen() {
   };
   const openSettings = () => {
     void Linking.openSettings().catch(() =>
-      Alert.alert(
+      alert(
         "Permissões",
         "Abra as configurações do Android e confira a permissão de Contatos para este aplicativo.",
       ),
@@ -183,7 +184,7 @@ export default function SettingsScreen() {
                   ? "Autorizar acesso"
                   : "Permissões no Android"}
               </Text>
-              <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+             
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -212,7 +213,6 @@ export default function SettingsScreen() {
               color={colors.accent}
             />
             <Text style={styles.cardTitle}>Como usar</Text>
-            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </View>
         </Pressable>
         <View style={styles.card}>
@@ -295,6 +295,8 @@ export default function SettingsScreen() {
           </SafeAreaView>
         </View>
       </Modal>
+
+      {alerta}
     </SafeAreaView>
   );
 }
@@ -303,16 +305,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "transparent",
   },
-content: {
-  flex: 1,
-  paddingHorizontal: 12,
-  paddingTop: 16,
-  paddingBottom: 12,
-  gap: 12,
-  width: "100%",
-  maxWidth: 600,
-  alignSelf: "center",
-},
+  content: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingTop: 16,
+    paddingBottom: 12,
+    gap: 12,
+    width: "100%",
+    maxWidth: 600,
+    alignSelf: "center",
+  },
   eyebrow: {
     color: colors.accent,
     fontFamily: fonts.medium,
@@ -332,14 +334,14 @@ content: {
     lineHeight: 21,
     marginTop: 6,
   },
-card: {
-  padding: 12,
-  gap: 7,
-  borderRadius: 20,
-  backgroundColor: colors.card,
-  borderWidth: 1,
-  borderColor: colors.border,
-},
+  card: {
+    padding: 12,
+    gap: 7,
+    borderRadius: 20,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -357,16 +359,16 @@ card: {
     fontSize: 13,
     lineHeight: 22,
   },
-profile: {
-  padding: 12,
-  borderRadius: 20,
-  backgroundColor: colors.card,
-  borderWidth: 1,
-  borderColor: colors.border,
-  flexDirection: "row",
-  alignItems: "center",
-  gap: 14,
-},
+  profile: {
+    padding: 12,
+    borderRadius: 20,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
   profileText: {
     flex: 1,
     minWidth: 0,

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Contatos",
     "slug": "Contatos",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/contatos-icon.png",
     "scheme": "contatos",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.joseccarvalho.contatos",
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": [
         "android.permission.READ_CONTACTS",
         "android.permission.WRITE_CONTACTS"
@@ -33,7 +33,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#354958",
-          "image": "./assets/images/contatos-icon.png",
+          "image": "./assets/images/splash-transparent.png",
           "imageWidth": 120
         }
       ],

@@ -2,7 +2,6 @@ import { latestBackupText } from "../lib/contactBackup";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -27,6 +26,7 @@ import {
   type ContactDraft,
   type EditorSession,
 } from "../lib/contactEditing";
+import { useAlertaPersonalizado } from "./AlertaPersonalizado";
 
 type Props = {
   id?: string;
@@ -42,6 +42,7 @@ const labels: Record<string, string> = {
 };
 
 export function ContactEditor({ id, onCancel, onSaved }: Props) {
+  const { alert, alerta } = useAlertaPersonalizado();
   const [session, setSession] = useState<EditorSession | null>(() =>
     id ? null : newContactSession(),
   );
@@ -89,7 +90,7 @@ const image = result.assets[0]?.uri;
 if (image) update((draft) => ({ ...draft, image }));
 }
 } catch {
-Alert.alert("Foto do contato", "Não foi possível carregar a foto.");
+alert("Foto do contato", "Não foi possível carregar a foto.");
 } finally {
 lock.current = false;
 setSaving(false);
@@ -104,7 +105,7 @@ const save = async () => {
       const savedId = await saveContactSession(session);
       onSaved(savedId);
     } catch (reason) {
-      Alert.alert(
+      alert(
         "Salvar contato",
         reason instanceof Error
           ? reason.message
@@ -259,7 +260,7 @@ const save = async () => {
                           accessibilityRole="button"
                           accessibilityLabel={`Remover telefone ${phone.number}`}
                           disabled={saving}
-                          onPress={() => Alert.alert(
+                          onPress={() => alert(
                             "Remover telefone?",
                             "O número só será removido do contato ao tocar em Salvar.",
                             [
@@ -297,7 +298,7 @@ const save = async () => {
                     <Text style={styles.buttonText}>Adicionar telefone</Text>
                   </Pressable>
                   {id && <Pressable accessibilityRole="button" disabled={saving} style={styles.addButton}
-                    onPress={() => { void latestBackupText(id).then(text => Alert.alert("Cópia anterior · nome e telefones", text)).catch(() => Alert.alert("Cópia anterior", "Não foi possível ler a cópia local.")); }}>
+                    onPress={() => { void latestBackupText(id).then(text => alert("Cópia anterior · nome e telefones", text)).catch(() => alert("Cópia anterior", "Não foi possível ler a cópia local.")); }}>
                     <Ionicons name="time-outline" size={21} color={colors.accent}/>
                     <Text style={styles.buttonText}>Ver cópia anterior</Text>
                   </Pressable>}
@@ -334,8 +335,10 @@ const save = async () => {
               </>
             )}
           </View>
-        </SafeAreaView>
+           </SafeAreaView>
       </KeyboardAvoidingView>
+
+      {alerta}
     </Modal>
   );
 }
